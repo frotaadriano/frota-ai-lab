@@ -1,6 +1,6 @@
 # SPEC-001 — Foundation
 
-**Estado** `proposed` · **Prioridade** 1 · [Roadmap](../ROADMAP.md)
+**Estado** `done` · **Prioridade** 1 · [Roadmap](../ROADMAP.md)
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ Na primeira versão do Frota AI Lab, o visitante deve conseguir identificar o au
 
 ## Fora do escopo
 
-CI/CD, publicação, tema escuro, execução remota pelo Codex, gestão de artigos, busca, filtros e assistente de IA ficam para os próximos itens do roadmap. Nesta versão, as categorias identificam temas e não precisam filtrar a listagem.
+CI/CD, publicação, alternância de tema, execução remota pelo Codex, gestão de artigos, busca, filtros e assistente de IA ficam para os próximos itens do roadmap. Nesta versão, as categorias identificam temas e não precisam filtrar a listagem.
 
 ## Critérios de aceite
 
@@ -41,4 +41,20 @@ Execute os comandos na raiz do projeto após `npm ci`. Para os testes de interfa
 
 ## Aprovação e validação
 
-A aprovação humana está pendente. Os critérios CA-01 a CA-07 ainda não foram executados para esta versão. Durante a implementação, registrar os resultados por ID e os resultados dos testes automatizados disponíveis.
+O responsável aprovou explicitamente a implementação da SPEC-001 para a v0.1.0 em 25/12/2026, com identidade visual fixa em azul-marinho e detalhes em azul.
+
+### Resultados da v0.1.0
+
+Validação local no Chrome 159 em 25/12/2026, com instalação limpa por `npm ci`. O percurso foi executado em desenvolvimento e na prévia do build, com Playwright externo ao projeto.
+
+| Critério | Resultado observado |
+| --- | --- |
+| CA-01 | A página abriu com `npm run dev`, apresentou Adriano Frota em português e não gerou erros no console. |
+| CA-02 | As três categorias e as três entradas da listagem foram verificadas. Cada categoria abre o artigo mais recente do tema. |
+| CA-03 | A página inicial e o leitor passaram em 375 × 812 e 1440 × 900, sem cortes ou sobreposição na inspeção visual. A verificação de largura também passou em 320 × 650, 768 × 1024, 1024 × 768 e 1280 × 720. |
+| CA-04 | Os textos dos elementos `h2`, `p` e `ul li` foram comparados com os três arquivos Markdown locais e coincidiram com o conteúdo esperado. |
+| CA-05 | O percurso início, listagem, leitura, listagem e início funcionou com ponteiro e com Tab e Enter, com foco visível. Menu móvel, apresentação do autor, recarga e histórico do navegador também passaram. |
+| CA-06 | `npm run lint` terminou com código zero, sem erros ou avisos. |
+| CA-07 | `npm run build` terminou com código zero e gerou `dist/`. A prévia com `npm run preview` exibiu os três artigos formatados. |
+
+O repositório ainda não possui script de testes automatizados. As verificações de navegador usaram dimensões emuladas, sem testes em dispositivos físicos. A conclusão da SPEC-001 não inclui publicação.
