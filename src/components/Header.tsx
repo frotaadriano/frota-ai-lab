@@ -1,3 +1,4 @@
+import { ThemeSwitcher } from './ThemeSwitcher'
 import { useRef, useState } from 'react'
 import { author } from '../content/blog'
 import { Icon } from './Icon'
@@ -33,6 +34,7 @@ export function Header({ current }: { current: string }) {
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} width="36" height="36" alt="" />
           <span>Frota <b>AI</b> Lab</span>
         </a>
+        <ThemeSwitcher />
         <button className="menu" ref={menu} aria-label="Menu principal"
           aria-expanded={expanded} aria-controls="navigation" onClick={() => setExpanded(!expanded)}>
           <Icon name={expanded ? 'close' : 'menu'} />
