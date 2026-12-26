@@ -1,6 +1,6 @@
 # SPEC-003 — Seletor de tema claro e escuro
 
-**Estado** `in-progress` · **Prioridade** 3 · [Roadmap](../ROADMAP.md)
+**Estado** `done` · **Prioridade** 3 · [Roadmap](../ROADMAP.md)
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Permitir que leitores ajustem o contraste visual do site ao ambiente de leitura 
 
 ## Fora do escopo
 
-- Execução remota pelo Codex, também citada no roadmap. Propõe-se tratá-la em outra entrega e alinhar o roadmap antes da implementação.
+- Execução remota pelo Codex, também citada no roadmap. O roadmap reserva esse trabalho para uma proposta separada.
 - Terceira opção “Sistema”, acompanhamento de mudanças do sistema com a página aberta e sincronização entre abas ou dispositivos.
 
 ## Requisitos técnicos
@@ -54,3 +54,5 @@ Permitir que leitores ajustem o contraste visual do site ao ambiente de leitura 
 | CA-06 | Chromium em 375 × 812, 761 × 860 e 1440 × 900. Botão de 44 × 44 em ambas as páginas e temas, sem rolagem horizontal. |
 | CA-07 | Após remover a transição de fundo dos cartões, a medição das cores CSS no Chromium indicou contraste mínimo de 5,58:1 nos textos comuns avaliados, 15,35:1 no ícone e 6,19:1 no foco do seletor. |
 | CA-08 | Lint, 14 testes e build aprovados localmente. |
+
+A [CI da implementação](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51924451753) passou no commit `528f52ae26c2432e2fd35d638674585333e42aff`. O [PR #3](https://github.com/frotaadriano/frota-ai-lab/pull/3) reúne as verificações das revisões seguintes, incluindo o registro de conclusão. Merge e publicação aguardam autorização.
