@@ -46,7 +46,7 @@ it('abre o Markdown pela lista e retorna aos artigos', async () => {
   reader.getByRole('heading', { level: 2, name: 'Antes de mudar o prompt' })
   reader.getByText('Eu começaria com três perguntas.', { selector: 'p' })
   const questions = within(reader.getByRole('list'))
-  expect(questions.getAllByRole('listitem')).toHaveLength(3)
+  expect(questions.getAllByRole('listitem')).toHaveLength(4)
   questions.getByText('A instrução explica o que fazer quando as fontes discordam?', { selector: 'li' })
 
   fireEvent.click(reader.getByRole('link', { name: 'Voltar aos artigos' }))
@@ -63,5 +63,3 @@ it('abre um link direto e identifica o artigo no título da aba', () => {
   screen.getByRole('heading', { level: 1, name: title })
   expect(document.title).toBe(`${title} | Frota AI Lab`)
 })
-
-export function useInvalid(enabled: boolean) { if (enabled) useState(0) }
