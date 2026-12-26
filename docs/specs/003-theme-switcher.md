@@ -1,6 +1,6 @@
 # SPEC-003 — Seletor de tema claro e escuro
 
-**Estado** `approved` · **Prioridade** 3 · [Roadmap](../ROADMAP.md)
+**Estado** `in-progress` · **Prioridade** 3 · [Roadmap](../ROADMAP.md)
 
 ## Objetivo
 
@@ -41,6 +41,16 @@ Permitir que leitores ajustem o contraste visual do site ao ambiente de leitura 
 ## Aprovação e validação
 
 - **Aprovação humana** — Escopo e CA-01 a CA-08 aprovados pelo responsável nesta conversa. Merge e publicação dependem de autorizações próprias.
-- **Evidências de aceite** — CA-01 a CA-08 pendentes. Registrar por ID o ambiente e o resultado após implementação.
-- **Validação técnica** — Pendente. Registrar comandos, resultados, contagem de testes e link da CI com o SHA da revisão.
-- **Documentação** — Roadmap em `approved`. Alinhar o escopo e registrar a aprovação nos dois documentos antes de implementar. Atualizar o changelog na entrega.
+- **Validação técnica** — Node.js 24.22.3. `npm ci`, `npm run lint`, `npm run test` (14 aprovados, 8 novos) e `npm run build` passaram. A dependência de desenvolvimento `@testing-library/user-event` simula Tab, Enter e Espaço no jsdom.
+- **Documentação** — Roadmap alinhado e changelog atualizado em “Não lançado”.
+
+| ID | Evidência local |
+| --- | --- |
+| CA-01 | Vitest confirmou as duas preferências, valor inválido e ausência de matchMedia sem gravação inicial. |
+| CA-02 | Chromium 156, prévia do build. Troca por toque no início e no artigo sem salto de rolagem. Ícones conferidos nos dois temas. |
+| CA-03 | Vitest confirmou persistência em ambos os sentidos ao remontar a aplicação. Chromium confirmou recarga e navegação. |
+| CA-04 | Exceções simuladas em getItem e setItem mantiveram o seletor funcional e a escolha ao abrir o artigo. |
+| CA-05 | Testing Library verificou nome acessível, Tab, Enter, Espaço e permanência do foco. Chromium confirmou foco visível. |
+| CA-06 | Chromium em 375 × 812, 761 × 860 e 1440 × 900. Botão de 44 × 44 em ambas as páginas e temas, sem rolagem horizontal. |
+| CA-07 | Após remover a transição de fundo dos cartões, a medição das cores CSS no Chromium indicou contraste mínimo de 5,58:1 nos textos comuns avaliados, 15,35:1 no ícone e 6,19:1 no foco do seletor. |
+| CA-08 | Lint, 14 testes e build aprovados localmente. |

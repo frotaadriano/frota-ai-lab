@@ -8,14 +8,36 @@
 :root {
   font-family: Inter, "Segoe UI", sans-serif;
   color-scheme: dark;
-  background: #060d1b;
-  color: #f5f8ff;
+  background: var(--page);
+  --page: #060d1b;
+  color: var(--text);
+  --text: #f5f8ff;
+  --hover: #112543;
+  --brain: #559fff;
+  --layers: #ac89ff;
+  --workflow: #31d7cc;
+  --gradient: linear-gradient(108deg, #4795ff 10%, #59ccff);
   --muted: #a2b1ca;
   --blue: #57a8ff;
   --border: #1d2b43;
   --surface: #0b1527;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f7faff;
+  --text: #10213d;
+  --muted: #445571;
+  --blue: #075ac1;
+  --border: #cbd8eb;
+  --surface: #fff;
+  --hover: #e7effd;
+  --brain: #065abb;
+  --layers: #6732b5;
+  --workflow: #006b64;
+  --gradient: linear-gradient(108deg, #0744ac, #006789);
 }
 
 * { box-sizing: border-box; }
@@ -34,7 +56,7 @@ button {
   padding: 0;
 }
 :where(a, button):focus-visible {
-  outline: 3px solid #8ed9ff;
+  outline: 3px solid var(--blue);
   outline-offset: 5px;
 }
 [tabindex="-1"] { outline: none; scroll-margin-top: 110px; }

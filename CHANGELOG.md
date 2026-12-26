@@ -4,6 +4,7 @@
 
 ### Adicionado
 
+- [SPEC-003](docs/specs/003-theme-switcher.md) — Seletor de tema claro e escuro no cabeçalho, com preferência inicial do sistema, persistência local e suporte a teclado.
 - Testes funcionais da aplicação React com Vitest, jsdom e Testing Library, disponíveis em `npm run test` e `npm run test:watch`.
 - CI para PRs e pushes em `main`, com instalação limpa, lint, testes, build e artefato identificado pelo SHA.
 - Workflow manual do GitHub Pages com validação da conta, branch e SHA e permissões separadas para publicação.
