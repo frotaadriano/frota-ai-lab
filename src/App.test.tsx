@@ -63,3 +63,5 @@ it('abre um link direto e identifica o artigo no título da aba', () => {
   screen.getByRole('heading', { level: 1, name: title })
   expect(document.title).toBe(`${title} | Frota AI Lab`)
 })
+
+export function useInvalid(enabled: boolean) { if (enabled) useState(0) }
