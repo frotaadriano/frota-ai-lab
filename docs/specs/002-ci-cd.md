@@ -95,11 +95,37 @@ Alterações de funcionalidades, conteúdo ou identidade visual da v0.1.0, servi
 
 **Aprovação humana** — Em 25/12/2026, o responsável aprovou explicitamente a implementação integral da SPEC-002 (`approved`). Merge e publicação exigem autorizações próprias.
 
-| Etapa | Critérios | Evidências a registrar | Estado |
-| --- | --- | --- | --- |
-| Local e documental | CA-01, CA-10 a CA-12 | Ambiente, comandos, códigos de saída, contagem de testes, prévia e revisão da documentação. | Pendente |
-| CI remota | CA-02 a CA-05 | Links das execuções no GitHub Actions, evento, SHA, artefatos inspecionados e falhas controladas em revisão isolada. | Pendente |
-| Publicação manual | CA-06 a CA-09 | Permissões, bloqueios, autorização específica, link da execução, SHA, URL e verificação do site. | Pendente |
+### Evidências de 25/12/2026
+
+Implementação na branch `feature/002-ci-cd`, [PR #1](https://github.com/frotaadriano/frota-ai-lab/pull/1). A [ação local de validação](../../.github/actions/validate/action.yml) executa a mesma sequência na CI e na preparação do Pages.
+
+| Critério | Estado | Resultado observado |
+| --- | --- | --- |
+| CA-01 | Aprovado | Em cópia limpa no Windows com Node.js 24.24.0 e npm 10.9.2, `npm ci`, `npm run lint`, `npm run test` e `npm run build` retornaram 0. Vitest 5.1.2 passou 6 de 6 testes. O build gerou `dist/index.html` em ambas as bases. |
+| CA-02 | Aprovado | A [abertura](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869513499) e a [reabertura](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869890166) em `9830f6a` e a [atualização](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51870116260) em `c7a03ea` passaram no GitHub Actions. Nenhum evento iniciou deploy. |
+| CA-03 | Pendente | Aguardar um push autorizado em `main` e conferir a execução de CI correspondente. |
+| CA-04 | Parcial | Os ZIPs do PR para as revisões de integração `8abd898` e `9f2ca32` passaram na verificação de integridade. Ambos continham os mesmos nove arquivos, incluindo `index.html` na raiz, ícone, CSS, JS, fonte e quatro imagens. A prévia do ZIP funcionou nos dois tamanhos de tela. Falta conferir o artefato de `main`. |
+| CA-05 | Aprovado | Quatro falhas isoladas foram reproduzidas localmente e no [PR temporário #2](https://github.com/frotaadriano/frota-ai-lab/pull/2), fechado sem merge. Em todos os casos o GitHub ignorou a etapa de upload e registrou zero artefatos. |
+| CA-06 | Parcial | `actionlint` 1.7.12 retornou 0. A CI registrou `contents: read`. O YAML restringe a escrita e o OIDC ao deploy com `needs: build`. O Pages está desativado e o ambiente `github-pages` ainda não está configurado. Faltam validar suas regras e as permissões efetivas do deploy. |
+| CA-07 | Simulado localmente | O controle em Bash e a condição do job de deploy aceitaram os dois casos autorizados e bloquearam nove casos inválidos. Os casos incluem conta e solicitante divergentes, outra branch, tag, SHA incorreto ou abreviado, reexecução, organização sem conta e proprietário desconhecido. A validação remota do workflow continua pendente. |
+| CA-08 | Pendente | Sem autorização de publicação. Falta executar manualmente em `main`, registrar SHA, URL e link da execução e conferir o histórico do Pages. |
+| CA-09 | Pendente | Aguardar a publicação autorizada para conferir os recursos e a navegação na URL real. |
+| CA-10 | Aprovado | Conferidos README, regras obrigatórias em AGENTS.md, changelog e roadmap. Reproduzidos comandos locais e prévia do artefato. |
+| CA-11 | Aprovado | No terminal interativo da cópia isolada, `npm run test:watch` detectou a alteração temporária de uma asserção e sua restauração. A suíte passou de 6 sucessos para 1 falha e voltou a 6 sucessos sem reiniciar. |
+| CA-12 | Aprovado | Chrome 159, com dimensões emuladas de 375 × 812 e 1440 × 900. Início, leitura, recarga e retorno funcionaram no desenvolvimento em `/` e na prévia em `/frota-ai-lab/`. Sem erros de carregamento, rolagem horizontal ou regressões visuais observadas. |
+
+### Falhas controladas do CA-05
+
+| Revisão | Execução | Código de saída |
+| --- | --- | --- |
+| `56663e0` | [Lint com Hook condicional](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869721632) | 1 |
+| `6740b01` | [Asserção incorreta](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869740563) | 1 |
+| `a86b430` | [Suíte ausente](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869765002) | 1 |
+| `fe64a4e` | [Erro de tipo no build](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869788575) | 2 |
+
+O jsdom 31 exigia uma versão superior à 22.14.0 instalada localmente. Com o jsdom 29.1.1, lint, testes e build também passaram nessa instalação. A CI continua usando Node.js 24.x.
+
+### Pendências para conclusão
 
 O [disparo manual exige que o workflow esteja na branch padrão](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Se for necessário integrar os arquivos à `main` para validar o deploy, solicitar autorização específica para o merge. Aguardar autorização independente para publicar.
 
