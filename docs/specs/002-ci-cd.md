@@ -95,7 +95,7 @@ Alterações de funcionalidades, conteúdo ou identidade visual da v0.1.0, servi
 
 **Aprovação humana** — Em 25/12/2026, o responsável aprovou explicitamente a implementação integral da SPEC-002 (`approved`). Merge e publicação exigem autorizações próprias.
 
-### Evidências de 25/12/2026
+### Evidências de 25 e 26/12/2026
 
 Implementação na branch `feature/002-ci-cd`, [PR #1](https://github.com/frotaadriano/frota-ai-lab/pull/1). A [ação local de validação](../../.github/actions/validate/action.yml) executa a mesma sequência na CI e na preparação do Pages.
 
@@ -103,8 +103,8 @@ Implementação na branch `feature/002-ci-cd`, [PR #1](https://github.com/frotaa
 | --- | --- | --- |
 | CA-01 | Aprovado | Em cópia limpa no Windows com Node.js 24.24.0 e npm 10.9.2, `npm ci`, `npm run lint`, `npm run test` e `npm run build` retornaram 0. Vitest 5.1.2 passou 6 de 6 testes. O build gerou `dist/index.html` em ambas as bases. |
 | CA-02 | Aprovado | A [abertura](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869513499) e a [reabertura](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869890166) em `9830f6a` e a [atualização](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51870116260) em `c7a03ea` passaram no GitHub Actions. Nenhum evento iniciou deploy. |
-| CA-03 | Pendente | Aguardar um push autorizado em `main` e conferir a execução de CI correspondente. |
-| CA-04 | Parcial | Os ZIPs do PR para as revisões de integração `8abd898` e `9f2ca32` passaram na verificação de integridade. Ambos continham os mesmos nove arquivos, incluindo `index.html` na raiz, ícone, CSS, JS, fonte e quatro imagens. A prévia do ZIP funcionou nos dois tamanhos de tela. Falta conferir o artefato de `main`. |
+| CA-03 | Aprovado | O push do merge `c31a3e0` disparou a [CI da main](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51922877798). Instalação limpa, lint, 6 de 6 testes, build e upload passaram. Nenhum deploy foi iniciado. |
+| CA-04 | Aprovado | Os ZIPs do PR e da `main` passaram na verificação de integridade. Os nove arquivos extraídos têm nomes e hashes idênticos. A prévia do artefato do PR funcionou nos dois tamanhos de tela. |
 | CA-05 | Aprovado | Quatro falhas isoladas foram reproduzidas localmente e no [PR temporário #2](https://github.com/frotaadriano/frota-ai-lab/pull/2), fechado sem merge. Em todos os casos o GitHub ignorou a etapa de upload e registrou zero artefatos. |
 | CA-06 | Parcial | `actionlint` 1.7.12 retornou 0. A CI registrou `contents: read`. O YAML restringe a escrita e o OIDC ao deploy com `needs: build`. O Pages está desativado e o ambiente `github-pages` ainda não está configurado. Faltam validar suas regras e as permissões efetivas do deploy. |
 | CA-07 | Simulado localmente | O controle em Bash e a condição do job de deploy aceitaram os dois casos autorizados e bloquearam nove casos inválidos. Os casos incluem conta e solicitante divergentes, outra branch, tag, SHA incorreto ou abreviado, reexecução, organização sem conta e proprietário desconhecido. A validação remota do workflow continua pendente. |
@@ -125,8 +125,22 @@ Implementação na branch `feature/002-ci-cd`, [PR #1](https://github.com/frotaa
 
 O jsdom 31 exigia uma versão superior à 22.14.0 instalada localmente. Com o jsdom 29.1.1, lint, testes e build também passaram nessa instalação. A CI continua usando Node.js 24.x.
 
+### Merge e validação da main em 26/12/2026
+
+O responsável autorizou o merge do [PR #1](https://github.com/frotaadriano/frota-ai-lab/pull/1) condicionado à aprovação dos checks e à manutenção do commit validado. Antes da integração, a [CI do PR](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51870275877) estava aprovada, a origem permanecia em `3ea449c` e a base em `4fc1825`. O GitHub recebeu o SHA completo esperado na solicitação de merge.
+
+O [commit de merge](https://github.com/frotaadriano/frota-ai-lab/commit/c31a3e0af671e0e7ea2f1b3a73f7378e8cd3acd1) tem os mesmos arquivos da revisão aprovada. A `main` local foi sincronizada com `origin/main`. No GitHub Actions, a execução automática por `push` usou Node.js 24.24.0 e terminou com sucesso.
+
+Na repetição local após o merge, em cópia limpa com Node.js 24.24.0 e npm 10.9.2, `npm ci`, `npm run lint`, `npm run test` e `npm run build` retornaram 0. Os seis testes passaram.
+
+- [Artefato da main](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51922877798/artifacts/17902570929) — `dist-c31a3e0af671e0e7ea2f1b3a73f7378e8cd3acd1`, 1.041.736 bytes.
+- SHA-256 do ZIP da `main` conferido com o digest do GitHub — `921bb334f3c12c257abff2c762d7dac43d58fe9f5d0a5e55f80a123983599b32`.
+- A comparação com o [artefato final do PR](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51870275877/artifacts/17881283691) verificou o CRC dos dois ZIPs e o SHA-256 de cada arquivo. O pacote contém apenas `index.html` na raiz, ícone, CSS, JavaScript, fonte e quatro imagens. As referências do HTML usam `/frota-ai-lab/` e apontam para arquivos presentes.
+
 ### Pendências para conclusão
 
-O [disparo manual exige que o workflow esteja na branch padrão](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Se for necessário integrar os arquivos à `main` para validar o deploy, solicitar autorização específica para o merge. Aguardar autorização independente para publicar.
+Em 26/12/2026, o repositório continuava privado, sob conta pessoal, com Pages desativado e sem ambiente `github-pages`. A API não informou o nome do plano. Ao consultar a proteção de branches e os conjuntos de regras, o GitHub informou que esses recursos privados exigiam upgrade para Pro. A [documentação do Pages](https://docs.github.com/pt/pages/getting-started-with-github-pages/what-is-github-pages) também exige Pro para publicar a partir de um repositório pessoal privado. A publicação permanece bloqueada nas condições atuais.
+
+O [workflow de publicação](https://github.com/frotaadriano/frota-ai-lab/actions/workflows/deploy.yml) está ativo na `main` e registrava zero execuções após o merge. Não houve mudança de plano, visibilidade ou configuração do Pages. Para concluir CA-06 a CA-09, ainda será necessário dispor do recurso, validar o ambiente e os bloqueios remotos, obter autorização específica para o deploy e conferir o site publicado.
 
 **Conclusão** — Manter `in-progress` após a implementação local até validar os dois workflows no GitHub Actions e atender a todos os critérios. Sem autorização para publicar, CA-08 e CA-09 permanecem pendentes. Registrar falhas e verificações bloqueadas sem atribuir `done` à spec ou ao roadmap.

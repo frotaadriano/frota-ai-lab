@@ -11,6 +11,10 @@ O backlog está em ordem de prioridade. Cada item mantém o mesmo identificador 
 | 5 | SPEC-005 | Busca e filtros | Permitir que leitores encontrem artigos por termos e categorias. | `proposed` |
 | 6 | SPEC-006 | Assistente de IA para conteúdos | Apoiar a produção de conteúdo com IA. | `proposed` |
 
+### Situação da SPEC-002 em 26/12/2026
+
+O [PR #1](https://github.com/frotaadriano/frota-ai-lab/pull/1) foi integrado. A [CI da main](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51922877798) passou e o conteúdo do artefato foi conferido. A publicação pelo GitHub Pages segue pendente pela exigência de Pro para este repositório pessoal privado e pela necessidade de autorização de deploy. Consulte as [evidências e pendências](specs/002-ci-cd.md#pendências-para-conclusão).
+
 ## Ciclo de vida
 
 | Estado | Significado |

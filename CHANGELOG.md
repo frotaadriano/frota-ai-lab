@@ -13,7 +13,10 @@
 - Base do Vite e caminho do ícone do cabeçalho para permitir prévia e publicação no subcaminho do projeto.
 - Instruções para agentes e README com as validações obrigatórias e o roteiro de publicação.
 
-Mudanças da [SPEC-002 — CI/CD & Quality Gates](docs/specs/002-ci-cd.md) para a v0.2.0, em validação.
+### Validação da v0.2.0
+
+- Em 26/12/2026, o [PR #1](https://github.com/frotaadriano/frota-ai-lab/pull/1) foi integrado à `main` em `c31a3e0`. A [CI automática](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51922877798) passou com 6 de 6 testes. Os nove arquivos do artefato coincidiram com os do PR.
+- A [SPEC-002](docs/specs/002-ci-cd.md) permanece em validação. O GitHub Pages exige Pro para este repositório pessoal privado. O deploy segue pendente, sem alteração de plano ou visibilidade.
 
 ## v0.1.0 — 2026-12-25
 
