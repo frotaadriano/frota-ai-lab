@@ -1,14 +1,14 @@
-# SPEC-002 — CI/CD e publicação
+# SPEC-002 — CI/CD & Quality Gates
 
-**Estado** `proposed` · **Versão alvo** `v0.2.0` · **Prioridade** 2 · [Roadmap](../ROADMAP.md)
+**Estado** `in-progress` · **Versão alvo** `v0.2.0` · **Prioridade** 2 · [Roadmap](../ROADMAP.md)
 
 ## Objetivo
 
-Dar a quem revisa um Pull Request evidências de que o blog continua funcionando e um build para inspeção. Reservar ao proprietário a decisão de publicar uma revisão específica da `main` no GitHub Pages.
+Validar automaticamente as contribuições de pessoas e agentes de IA. Quem revisa um Pull Request deve conseguir identificar a etapa que falhou ou baixar o build aprovado para inspeção. Cabe ao proprietário decidir quando publicar uma revisão específica da `main` no GitHub Pages.
 
 ## Pré-requisito
 
-A [SPEC-001](001-foundation.md) está em `done`. Na revisão da v0.1.0 em `e00933d`, a instalação limpa, o lint e o build passaram. A navegação e a leitura dos três artigos foram verificadas no Chrome em desenvolvimento e na prévia. O roteiro de navegador é externo ao projeto. A v0.2.0 deve introduzir o primeiro teste automatizado versionado.
+A [SPEC-001](001-foundation.md) está em `done`. O Product Owner validou a v0.1.0. Na revisão `e00933d`, a instalação limpa, o lint e o build passaram. A navegação e a leitura dos três artigos foram verificadas no Chrome em desenvolvimento e na prévia. A v0.2.0 deve transformar os fluxos principais desse roteiro em testes versionados.
 
 ## Escopo e comportamento esperado
 
@@ -18,20 +18,42 @@ A [SPEC-001](001-foundation.md) está em `done`. Na revisão da v0.1.0 em `e0093
 | `push` para `main`, inclusive após merge | Executar a mesma CI e disponibilizar o build se passar. | Nunca. |
 | `workflow_dispatch` de publicação pelo proprietário em `main` | Validar novamente o SHA selecionado e preparar o artefato do Pages na mesma execução. | Somente após autorização e sucesso das validações. |
 
-### Validação e testes
+## Requisitos técnicos e plano de implementação
 
-1. Usar uma versão de Node.js compatível com Vite e Vitest, documentada no README. Executar em ordem `npm ci`, `npm run lint`, `npm test` e `npm run build`. Uma falha interrompe a sequência e impede a geração do artefato para distribuição.
-2. Adicionar Vitest como dependência de desenvolvimento. O script `npm test` deve usar [`vitest run`](https://vitest.dev/guide/cli#vitest-run), terminar sem interação e falhar se nenhum teste for encontrado.
-3. Incluir pelo menos um teste funcional com a aplicação React e um artigo Markdown local real. Partindo da listagem, abrir o artigo, conferir seu título e um subtítulo renderizado como cabeçalho, voltar e verificar que a listagem reaparece. Usar um ambiente DOM de teste, sem chamadas de rede ou simulação do leitor.
-4. Após a CI bem-sucedida, disponibilizar para download um artefato identificável pelo SHA, contendo apenas o conteúdo de `dist/`, com `index.html` na raiz e os recursos referenciados. A ausência do diretório ou do arquivo de entrada deve falhar a execução.
+### 1. Testes funcionais da aplicação React
 
-### Publicação manual
+Configurar o Vitest com o Vite para processar React, TypeScript e os artigos `.md?raw`. Usar `jsdom` para fornecer o DOM e React Testing Library para interagir com a aplicação por papéis e nomes acessíveis. Instalar as dependências de teste apenas em desenvolvimento e sincronizar `package.json` e `package-lock.json`.
+
+| Script | Comando do [Vitest](https://vitest.dev/guide/cli) | Comportamento |
+| --- | --- | --- |
+| `npm run test` | `vitest run` | Executar uma vez, encerrar sem interação e retornar erro em caso de falha ou ausência de testes. |
+| `npm run test:watch` | `vitest watch` | Em terminal local interativo, executar a suíte e repetir os testes afetados ao salvar alterações. |
+
+Renderizar `App` com o catálogo e o leitor reais, sem chamadas de rede. Limpar o DOM e restaurar a URL entre casos. Limitar simulações às APIs ausentes no ambiente de teste, como `scrollIntoView`.
+
+| Cenário | Resultado observável |
+| --- | --- |
+| Abrir a página inicial | A apresentação identifica o autor e a seção de artigos recentes contém links para os artigos do catálogo. |
+| Selecionar uma categoria | O link abre o artigo mais recente do tema e o título corresponde ao artigo escolhido. |
+| Abrir um artigo pela lista e voltar | A URL aponta para `#artigo/<slug>`. O leitor exibe título, subtítulo, parágrafo e lista do Markdown como elementos semânticos. “Voltar aos artigos” retorna a `#artigos` e exibe a listagem. |
+| Iniciar a aplicação com um link direto válido | A leitura abre sem passar pela lista e o título da aba identifica o artigo. |
+
+### 2. Build local e para o GitHub Pages
+
+Manter a base local padrão em `/`. Nos builds de CI e de publicação, definir a [base do Vite](https://vite.dev/guide/static-deploy.html#github-pages) a partir do nome do repositório, por exemplo `/frota-ai-lab/` para este site de projeto. Usar a mesma configuração na prévia local do artefato. Conferir o ícone em `index.html` e usar [`import.meta.env.BASE_URL`](https://vite.dev/guide/build.html#public-base-path) para a imagem do cabeçalho em `src/components/Header.tsx`. Preservar a navegação por fragmentos e a aparência da v0.1.0.
+
+### 3. Integração contínua em `.github/workflows/ci.yml`
+
+1. Usar os eventos `pull_request` e `push` da tabela, com filtro de branch apenas para `push`. Em um runner Linux, obter a revisão do evento com `actions/checkout` e configurar Node.js `24.x` com `actions/setup-node`. Usar a mesma versão no fluxo manual e documentá-la no README.
+2. Executar, em etapas distintas e nesta ordem, `npm ci`, `npm run lint`, `npm run test` e `npm run build`. Preservar a verificação TypeScript do build. Qualquer erro deve falhar o job e impedir as etapas seguintes, sem ignorar códigos de saída.
+3. Verificar a existência de `dist/index.html` e enviar apenas o conteúdo de `dist/` com `actions/upload-artifact`. Identificar o artefato pelo SHA validado, manter `index.html` na raiz e incluir os recursos referenciados. Falhar se o conteúdo estiver ausente ou se o envio falhar.
+
+### 4. Publicação manual em `.github/workflows/deploy.yml`
 
 - Manter um workflow separado, acionado exclusivamente por [`workflow_dispatch`](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Selecionar GitHub Actions como origem do Pages e restringir o ambiente `github-pages` à branch `main`.
 - O proprietário deve iniciar uma nova execução para cada publicação e confirmar o SHA completo de `main` que deseja publicar. Conferir a referência `refs/heads/main`, a identidade do proprietário nos [dados do evento](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts) e a igualdade entre o SHA confirmado e o SHA da execução. Recusar outras identidades, tags, referências divergentes e reexecuções. A permissão de escrita por si só não autoriza publicar.
 - Se o repositório pertencer a uma organização, definir previamente a conta humana responsável. Na ausência de uma identidade verificável, bloquear a publicação. Quando disponível, configurar o proprietário como único [revisor obrigatório do ambiente](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), permitindo que ele aprove sua própria solicitação.
-- Repetir as validações no SHA confirmado. Empacotar o resultado com `actions/upload-pages-artifact` e publicar com `actions/deploy-pages` em um job separado, dependente do sucesso do build. Usar somente o artefato dessa execução. Registrar o SHA e a URL publicada no resumo.
-- Adequar a [base do Vite](https://vite.dev/guide/static-deploy.html#github-pages) ao caminho do projeto no Pages, por exemplo `/frota-ai-lab/`. Conferir também referências absolutas, como `/favicon.svg` no cabeçalho. Preservar a execução local e os links de artigos com fragmentos de URL.
+- Repetir a instalação, o lint, os testes, o build e a verificação de `dist/index.html` no SHA confirmado. Empacotar o resultado com `actions/upload-pages-artifact` e publicar com `actions/deploy-pages` em um job separado, dependente do sucesso do build por `needs`. Usar somente o artefato dessa execução. Registrar o SHA e a URL publicada no resumo.
 
 ### Permissões mínimas
 
@@ -42,19 +64,21 @@ A [SPEC-001](001-foundation.md) está em `done`. Na revisão da v0.1.0 em `e0093
 
 Desabilitar permissões por padrão e conceder apenas as indicadas por job. Seguir os [requisitos oficiais do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Não usar tokens pessoais nem expor credenciais em logs, código ou artefatos.
 
-### Documentação da entrega
+### 5. Regras para agentes e documentação
 
-Atualizar o [README](../../README.md) na implementação. Incluir pré-requisitos, instalação, execução, lint, testes, build, prévia e download do artefato. Documentar a configuração de Pages e do ambiente, a verificação da conta autorizada, a seleção de `main`, a confirmação do SHA, o disparo manual e a conferência da URL. Explicar como reconhecer falhas e iniciar uma nova publicação autorizada.
+- Atualizar [AGENTS.md](../../AGENTS.md) para exigir testes de regressão pertinentes a cada mudança funcional, `npm run lint`, `npm run test` e `npm run build` antes de concluir uma feature. Exigir o registro dos resultados, a correção e repetição das verificações que falharem e a identificação de pendências. Preservar a conferência em mobile e desktop para mudanças de interface e as aprovações separadas para merge e deploy.
+- Atualizar o [README](../../README.md) com pré-requisitos, instalação, execução, lint, os dois modos de teste, build, prévia no subcaminho e download do artefato. Documentar a configuração de Pages e do ambiente, a conta autorizada, a seleção de `main`, a confirmação do SHA, o disparo manual e a conferência da URL. Explicar como reconhecer falhas e iniciar uma nova publicação autorizada.
+- Sincronizar esta spec e o [roadmap](../ROADMAP.md) em cada transição. Registrar as mudanças na seção “Não lançado” do [changelog](../../CHANGELOG.md) até o lançamento efetivo.
 
 ## Fora do escopo
 
-Merge ou deploy automático, publicação de prévias de PRs, domínio personalizado, serviços de backend e execução remota pelo Codex. A aprovação desta spec autoriza somente a implementação. Merge e deploy continuam sujeitos a autorizações específicas conforme o [AGENTS.md](../../AGENTS.md).
+Alterações de funcionalidades, conteúdo ou identidade visual da v0.1.0, serviços pagos, backend, merge ou deploy automático, publicação de prévias de PRs, domínio personalizado e execução remota pelo Codex. A aprovação desta spec autoriza somente a implementação. Merge e deploy continuam sujeitos a autorizações específicas conforme o [AGENTS.md](../../AGENTS.md).
 
 ## Critérios de aceite
 
 | ID | Como verificar | Resultado esperado |
 | --- | --- | --- |
-| CA-01 | Em uma cópia limpa, seguir os comandos do README e executar o teste funcional. | Instalação, lint, teste e build terminam com código zero. O Vitest relata ao menos um teste aprovado e encerra sem aguardar entrada. |
+| CA-01 | Em uma cópia limpa com Node.js 24.x, executar `npm ci`, `npm run lint`, `npm run test` e `npm run build`. | Todos terminam com código zero. O Vitest cobre os quatro cenários funcionais e encerra sem interação. O build gera `dist/index.html`. |
 | CA-02 | Abrir um PR, enviar outro commit ao PR e reabri-lo após fechar. | Cada evento inicia a CI para a revisão correspondente. Nenhum deles inicia publicação. |
 | CA-03 | Observar um push autorizado para `main`. | A CI executa lint, testes e build para o novo SHA. O site publicado permanece inalterado. |
 | CA-04 | Baixar e extrair os artefatos de CI do PR e da `main`. | Cada artefato identifica a revisão, contém `index.html` e os recursos de `dist/`, sem arquivos de configuração privados ou dependências de desenvolvimento. |
@@ -63,8 +87,46 @@ Merge ou deploy automático, publicação de prévias de PRs, domínio personali
 | CA-07 | Simular pedidos de outra conta, outra branch, uma tag, SHA divergente e reexecução. | Todos são bloqueados antes da publicação. A versão anterior permanece disponível. |
 | CA-08 | Com autorização explícita do proprietário para o deploy, executar o fluxo manual em `main` e conferir o histórico do Pages. | O SHA publicado corresponde ao confirmado e validado. A execução informa a URL e registra a autorização. |
 | CA-09 | Abrir a URL publicada, acessar um artigo, recarregar e voltar à lista. | CSS, scripts, imagens, ícone e fonte carregam sem erros 404. O Markdown e a navegação funcionam no caminho do Pages. |
-| CA-10 | Reproduzir o procedimento pelo README e conferir os registros da entrega. | O guia cobre os passos locais e a publicação manual. Versão, changelog, roadmap e spec refletem a entrega efetiva. |
+| CA-10 | Reproduzir o procedimento pelo README e revisar AGENTS.md, changelog, roadmap e spec. | Os comandos e as regras de validação obrigatória estão explícitos. O guia cobre a publicação manual. Os registros distinguem resultados e pendências. |
+| CA-11 | Em terminal interativo, executar `npm run test:watch`, salvar uma alteração temporária em uma asserção e restaurá-la. | O Vitest detecta a falha e a correção sem reiniciar o processo. A suíte volta a passar e o modo interativo pode ser encerrado. |
+| CA-12 | Conferir o desenvolvimento em `/` e a prévia do build em `/frota-ai-lab/` nas dimensões 375 × 812 e 1440 × 900. | A página, a leitura, a recarga e o retorno funcionam em ambos os caminhos, sem recursos ausentes nem regressões visuais em relação à v0.1.0. |
 
 ## Aprovação e validação
 
-**Aprovação humana pendente.** Nenhum critério da v0.2.0 foi executado. Registrar resultados por ID, links das execuções, SHA e evidências da publicação quando autorizada. Enquanto a publicação não for autorizada e verificada, manter CA-08 e CA-09 pendentes.
+**Aprovação humana** — Em 25/12/2026, o responsável aprovou explicitamente a implementação integral da SPEC-002 (`approved`). Merge e publicação exigem autorizações próprias.
+
+### Evidências de 25/12/2026
+
+Implementação na branch `feature/002-ci-cd`, [PR #1](https://github.com/frotaadriano/frota-ai-lab/pull/1). A [ação local de validação](../../.github/actions/validate/action.yml) executa a mesma sequência na CI e na preparação do Pages.
+
+| Critério | Estado | Resultado observado |
+| --- | --- | --- |
+| CA-01 | Aprovado | Em cópia limpa no Windows com Node.js 24.24.0 e npm 10.9.2, `npm ci`, `npm run lint`, `npm run test` e `npm run build` retornaram 0. Vitest 5.1.2 passou 6 de 6 testes. O build gerou `dist/index.html` em ambas as bases. |
+| CA-02 | Aprovado | A [abertura](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869513499) e a [reabertura](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869890166) em `9830f6a` e a [atualização](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51870116260) em `c7a03ea` passaram no GitHub Actions. Nenhum evento iniciou deploy. |
+| CA-03 | Pendente | Aguardar um push autorizado em `main` e conferir a execução de CI correspondente. |
+| CA-04 | Parcial | Os ZIPs do PR para as revisões de integração `8abd898` e `9f2ca32` passaram na verificação de integridade. Ambos continham os mesmos nove arquivos, incluindo `index.html` na raiz, ícone, CSS, JS, fonte e quatro imagens. A prévia do ZIP funcionou nos dois tamanhos de tela. Falta conferir o artefato de `main`. |
+| CA-05 | Aprovado | Quatro falhas isoladas foram reproduzidas localmente e no [PR temporário #2](https://github.com/frotaadriano/frota-ai-lab/pull/2), fechado sem merge. Em todos os casos o GitHub ignorou a etapa de upload e registrou zero artefatos. |
+| CA-06 | Parcial | `actionlint` 1.7.12 retornou 0. A CI registrou `contents: read`. O YAML restringe a escrita e o OIDC ao deploy com `needs: build`. O Pages está desativado e o ambiente `github-pages` ainda não está configurado. Faltam validar suas regras e as permissões efetivas do deploy. |
+| CA-07 | Simulado localmente | O controle em Bash e a condição do job de deploy aceitaram os dois casos autorizados e bloquearam nove casos inválidos. Os casos incluem conta e solicitante divergentes, outra branch, tag, SHA incorreto ou abreviado, reexecução, organização sem conta e proprietário desconhecido. A validação remota do workflow continua pendente. |
+| CA-08 | Pendente | Sem autorização de publicação. Falta executar manualmente em `main`, registrar SHA, URL e link da execução e conferir o histórico do Pages. |
+| CA-09 | Pendente | Aguardar a publicação autorizada para conferir os recursos e a navegação na URL real. |
+| CA-10 | Aprovado | Conferidos README, regras obrigatórias em AGENTS.md, changelog e roadmap. Reproduzidos comandos locais e prévia do artefato. |
+| CA-11 | Aprovado | No terminal interativo da cópia isolada, `npm run test:watch` detectou a alteração temporária de uma asserção e sua restauração. A suíte passou de 6 sucessos para 1 falha e voltou a 6 sucessos sem reiniciar. |
+| CA-12 | Aprovado | Chrome 159, com dimensões emuladas de 375 × 812 e 1440 × 900. Início, leitura, recarga e retorno funcionaram no desenvolvimento em `/` e na prévia em `/frota-ai-lab/`. Sem erros de carregamento, rolagem horizontal ou regressões visuais observadas. |
+
+### Falhas controladas do CA-05
+
+| Revisão | Execução | Código de saída |
+| --- | --- | --- |
+| `56663e0` | [Lint com Hook condicional](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869721632) | 1 |
+| `6740b01` | [Asserção incorreta](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869740563) | 1 |
+| `a86b430` | [Suíte ausente](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869765002) | 1 |
+| `fe64a4e` | [Erro de tipo no build](https://github.com/frotaadriano/frota-ai-lab/actions/runs/51869788575) | 2 |
+
+O jsdom 31 exigia uma versão superior à 22.14.0 instalada localmente. Com o jsdom 29.1.1, lint, testes e build também passaram nessa instalação. A CI continua usando Node.js 24.x.
+
+### Pendências para conclusão
+
+O [disparo manual exige que o workflow esteja na branch padrão](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow). Se for necessário integrar os arquivos à `main` para validar o deploy, solicitar autorização específica para o merge. Aguardar autorização independente para publicar.
+
+**Conclusão** — Manter `in-progress` após a implementação local até validar os dois workflows no GitHub Actions e atender a todos os critérios. Sem autorização para publicar, CA-08 e CA-09 permanecem pendentes. Registrar falhas e verificações bloqueadas sem atribuir `done` à spec ou ao roadmap.

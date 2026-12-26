@@ -1,0 +1,31 @@
+name: Validar aplicação
+description: Instalar dependências, executar as verificações e gerar o site para o Pages
+
+runs:
+  using: composite
+  steps:
+    - name: Configurar Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24.x
+        package-manager-cache: false
+
+    - name: Instalar dependências
+      shell: bash
+      run: npm ci
+
+    - name: Executar lint
+      shell: bash
+      run: npm run lint
+
+    - name: Executar testes
+      shell: bash
+      run: npm run test
+
+    - name: Verificar tipos e gerar o site
+      shell: bash
+      env:
+        PAGES_BASE: /${{ github.event.repository.name }}/
+      run: |
+        npm run build
+        test -s dist/index.html
