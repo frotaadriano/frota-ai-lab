@@ -5,7 +5,7 @@ O backlog está em ordem de prioridade. Cada item mantém o mesmo identificador 
 | Prioridade | ID | Funcionalidade | Resultado esperado | Estado |
 | --- | --- | --- | --- | --- |
 | 1 | [SPEC-001](specs/001-foundation.md) | Foundation | Apresentar Adriano Frota e permitir a leitura de um artigo em Markdown em mobile e desktop. | `done` |
-| 2 | SPEC-002 | CI/CD e publicação | Automatizar as validações e preparar a publicação com aprovação humana. | `proposed` |
+| 2 | [SPEC-002](specs/002-ci-cd.md) | CI/CD e publicação | Validar PRs e pushes para `main`, gerar o artefato e permitir publicação manual no GitHub Pages pelo proprietário. | `proposed` |
 | 3 | SPEC-003 | Dark Mode e execução remota pelo Codex | Oferecer tema escuro e permitir que o Codex execute tarefas aprovadas remotamente. | `proposed` |
 | 4 | SPEC-004 | Gestão de artigos | Facilitar a criação e a manutenção de conteúdo editorial. | `proposed` |
 | 5 | SPEC-005 | Busca e filtros | Permitir que leitores encontrem artigos por termos e categorias. | `proposed` |

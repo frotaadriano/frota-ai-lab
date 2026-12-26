@@ -2,7 +2,9 @@
 
 ## Não lançado
 
-Nenhuma mudança pendente.
+### Documentação
+
+- Proposta da [SPEC-002 — CI/CD e publicação](docs/specs/002-ci-cd.md) para a v0.2.0, aguardando aprovação.
 
 ## v0.1.0 — 2026-12-25
 
