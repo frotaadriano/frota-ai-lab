@@ -2,9 +2,18 @@
 
 ## Não lançado
 
-### Documentação
+### Adicionado
 
-- Proposta da [SPEC-002 — CI/CD e publicação](docs/specs/002-ci-cd.md) para a v0.2.0, aguardando aprovação.
+- Testes funcionais da aplicação React com Vitest, jsdom e Testing Library, disponíveis em `npm run test` e `npm run test:watch`.
+- CI para PRs e pushes em `main`, com instalação limpa, lint, testes, build e artefato identificado pelo SHA.
+- Workflow manual do GitHub Pages com validação da conta, branch e SHA e permissões separadas para publicação.
+
+### Alterado
+
+- Base do Vite e caminho do ícone do cabeçalho para permitir prévia e publicação no subcaminho do projeto.
+- Instruções para agentes e README com as validações obrigatórias e o roteiro de publicação.
+
+Mudanças da [SPEC-002 — CI/CD & Quality Gates](docs/specs/002-ci-cd.md) para a v0.2.0, em validação.
 
 ## v0.1.0 — 2026-12-25
 
