@@ -1,0 +1,46 @@
+# SPEC-003 — Seletor de tema claro e escuro
+
+**Estado** `approved` · **Prioridade** 3 · [Roadmap](../ROADMAP.md)
+
+## Objetivo
+
+Permitir que leitores ajustem o contraste visual do site ao ambiente de leitura e mantenham o tema escolhido ao voltar no mesmo navegador.
+
+## Escopo e comportamento esperado
+
+1. Ao abrir o site, usar a escolha válida salva no navegador. Sem escolha, seguir a preferência do sistema operacional. Se a consulta ao sistema estiver indisponível, usar o tema claro.
+2. Exibir um botão no cabeçalho da página inicial e da leitura de artigos. O ícone indica a ação disponível. No tema claro, mostrar a lua com o nome acessível “Ativar tema escuro”. No escuro, mostrar o sol com o nome “Ativar tema claro”.
+3. Ao acionar o botão, aplicar o novo tema à página inteira, atualizar ícone e nome e salvar a escolha. Preservar a rota, a posição de leitura e o foco no botão durante a troca por teclado.
+4. Se o navegador bloquear o armazenamento, permitir a troca em memória durante a navegação. Na próxima carga, repetir a consulta inicial.
+
+## Fora do escopo
+
+- Execução remota pelo Codex, também citada no roadmap. Propõe-se tratá-la em outra entrega e alinhar o roadmap antes da implementação.
+- Terceira opção “Sistema”, acompanhamento de mudanças do sistema com a página aberta e sincronização entre abas ou dispositivos.
+
+## Requisitos técnicos
+
+- Usar React, TypeScript, o cabeçalho e os recursos de ícones existentes. Centralizar as cores em propriedades personalizadas de CSS e aplicar o tema na raiz do documento. Sem novas dependências previstas.
+- Ler e gravar apenas `light` ou `dark` na chave `frota-ai-lab.theme` do `localStorage`. Ignorar valores inválidos e tratar exceções de leitura e escrita. Consultar `matchMedia('(prefers-color-scheme: dark)')` quando necessário. Gravar somente após ação explícita.
+- Usar botão HTML nativo, ícones decorativos ocultos da árvore de acessibilidade e foco visível. Manter o controle disponível em telas pequenas.
+- Usar a suíte existente para simular preferências do sistema e falhas de armazenamento. Isolar os cenários entre testes.
+
+## Critérios de aceite
+
+| ID | Como verificar | Resultado esperado |
+| --- | --- | --- |
+| CA-01 | Abrir sem a chave salva com o sistema em claro e depois em escuro. Repetir com valor inválido e, por fim, sem preferência válida nem `matchMedia`. | O site segue o sistema nos dois primeiros cenários e ignora o valor inválido. Sem sinal do sistema, abre em claro. A carga inicial não grava a chave. |
+| CA-02 | Na página inicial e em um artigo, alternar de claro para escuro e voltar por clique ou toque. | Cabeçalho, conteúdo e rodapé mudam juntos, sem recarga, mudança de URL ou salto de rolagem. Lua e sol correspondem à ação descrita no escopo. |
+| CA-03 | Escolher o tema oposto ao do sistema, inspecionar a chave, abrir um artigo, recarregar e voltar ao início. Repetir para a outra preferência. | A chave contém o valor escolhido e o tema se mantém em todas as etapas. |
+| CA-04 | Simular separadamente exceções ao ler e ao gravar a chave. Alternar e navegar para um artigo. | Falha de leitura aciona a preferência do sistema. Em ambos os casos a página continua utilizável e mantém a troca durante a navegação sem recarga. |
+| CA-05 | Chegar ao botão com Tab, pressionar Enter e depois Espaço. Inspecionar a árvore de acessibilidade antes e após cada ação. | Cada tecla alterna uma vez. O foco permanece visível no botão. Há um único nome acessível correspondente à próxima ação, sem anúncio duplicado do ícone. |
+| CA-06 | Conferir início e artigo nos dois temas em 375 × 812 e 1440 × 900 pixels CSS. | Botão com área de toque mínima de 44 × 44 pixels CSS, sem sobreposição, cortes ou rolagem horizontal da página. |
+| CA-07 | Medir contraste nos dois temas, incluindo links, texto secundário, conteúdo Markdown, ícone e indicador de foco. | Contraste mínimo de 4,5:1 para texto comum, 3:1 para texto grande segundo WCAG AA e 3:1 para ícone e foco contra cores adjacentes. |
+| CA-08 | Executar `npm ci`, `npm run lint`, `npm run test` e `npm run build`, nessa ordem, com a versão de Node.js do README. | Todos terminam com sucesso. Testes automatizados cobrem CA-01 a CA-05 quanto a tema, navegação, persistência, falhas, teclado, foco e nome acessível. Verificar rolagem, aparência e contraste também no navegador. |
+
+## Aprovação e validação
+
+- **Aprovação humana** — Escopo e CA-01 a CA-08 aprovados pelo responsável nesta conversa. Merge e publicação dependem de autorizações próprias.
+- **Evidências de aceite** — CA-01 a CA-08 pendentes. Registrar por ID o ambiente e o resultado após implementação.
+- **Validação técnica** — Pendente. Registrar comandos, resultados, contagem de testes e link da CI com o SHA da revisão.
+- **Documentação** — Roadmap em `approved`. Alinhar o escopo e registrar a aprovação nos dois documentos antes de implementar. Atualizar o changelog na entrega.
