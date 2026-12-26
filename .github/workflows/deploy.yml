@@ -1,0 +1,77 @@
+name: Publicar no GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA completo da revisão de main autorizada para publicação
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Conferir autorização e validar aplicação
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Exigir nova solicitação do proprietário para o SHA de main
+        shell: bash
+        env:
+          CONFIRMED_SHA: ${{ inputs.sha }}
+          OWNER_TYPE: ${{ github.event.repository.owner.type }}
+          ORG_PUBLISHER: ${{ vars.PAGES_PUBLISHER }}
+        run: |
+          case "$OWNER_TYPE" in
+            User) publisher="$GITHUB_REPOSITORY_OWNER" ;;
+            Organization) publisher="$ORG_PUBLISHER" ;;
+            *) echo "::error::Tipo de proprietário desconhecido."; exit 1 ;;
+          esac
+          if [[ "$GITHUB_REF" != refs/heads/main || "$GITHUB_SHA" != "$CONFIRMED_SHA" ||
+                "$GITHUB_RUN_ATTEMPT" != 1 || -z "$publisher" ||
+                "$GITHUB_ACTOR" != "$publisher" || "$GITHUB_TRIGGERING_ACTOR" != "$publisher" ]]; then
+            echo "::error::Confira conta, branch e SHA. Cada publicação exige um novo disparo manual."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/validate
+
+      - name: Preparar artefato do Pages
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/
+
+  deploy:
+    name: Publicar revisão validada
+    needs: build
+    # Uma reexecução apenas deste job não passa novamente pela autorização do build.
+    if: github.run_attempt == '1' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publicar no Pages
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Registrar publicação
+        env:
+          PAGE_URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          printf 'Publicação autorizada por @%s\n\nRevisão `%s`\n\n%s\n' \
+            "$GITHUB_ACTOR" "$GITHUB_SHA" "$PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

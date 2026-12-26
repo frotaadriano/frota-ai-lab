@@ -30,7 +30,7 @@ export function Header({ current }: { current: string }) {
     >
       <div className="container header-inner">
         <a className="brand" href="#inicio" onClick={() => setExpanded(false)}>
-          <img src="/favicon.svg" width="36" height="36" alt="" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} width="36" height="36" alt="" />
           <span>Frota <b>AI</b> Lab</span>
         </a>
         <button className="menu" ref={menu} aria-label="Menu principal"
